@@ -143,6 +143,29 @@ A **call** is a transport session, not necessarily a **lesson**. A **lesson** is
 
   **Verified on Hermes 1.0.8 (revision `a6a705983d`):** a local distribution created an independent agent with the bundled plugin enabled and loaded, and left the default agent unchanged. The new agent had no model selected. Hermes documents that OAuth sign-ins are shared with new agents, that author capability grants are dropped and that shipped jobs are installed paused. A plugin cannot create an agent through the public plugin API, and the Marketplace installs into the selected agent. Neither path has been tested with the real plugin yet.
 
+- **D14 — Rebuild, and wait for native call transcripts.** Write the product from scratch against this specification. The prototype is a behavioral reference only; none of its code is carried forward. Do not start the voice integration until Hermes saves complete live-call transcripts where a plugin can read them. Work that does not depend on voice (the teaching engine, persistence, planning and their synthetic tests) may proceed earlier.
+
+### Voice capture validation (Hermes 1.0.8, revision `a6a705983d`)
+
+A disposable agent ran a probe plugin that logged the public hooks `on_session_start`, `pre_llm_call`, `pre_api_request`, `post_llm_call`, `on_session_end` and `on_session_finalize`. Calls were placed from the official mobile app with a subscription sign-in. The agent and probe were deleted afterwards.
+
+| Capability | Live speech-to-speech mode | Chained mode (speech-to-text, agent turn, text-to-speech) |
+| --- | --- | --- |
+| Natural conversation | Yes | No. The learner judged it unusable. |
+| Plugin receives the learner's words verbatim | No. No hook fired and the session held no messages after a short spoken conversation. | Yes, on the one turn that reached the server. |
+| Plugin receives the teacher's words | No | Yes |
+| Plugin shapes the teacher during the call | No. Only static configured instructions apply, and an instruction to hand every utterance to the agent was not followed. | Yes, through a system prompt section. |
+| Call end is observable | No | No. The session-end hook fires after every turn. |
+
+Reading the host source supports the first column: in live mode the client holds the media session and the transcript, and the server receives only turns the voice model chooses to delegate, as a restated request. The public plugin interface has no registrar for live voice engines and no call-level hook. The prototype obtained transcripts by replacing the host's engine entry at runtime, opening the provider session with a credential read through private functions, and relaying the media through its own process. Those are the behaviors the official validator rejects.
+
+**Conclusion.** With public interfaces at this revision, a plugin cannot have both a natural call and a record of the lesson. The complete transcript is the one missing piece without a substitute. The remaining gaps have workarounds:
+
+- **Teacher behavior in live mode:** static instructions in the agent's voice configuration, set by the distribution.
+- **Call end:** infer it from inactivity. A scheduled job closes a lesson after a configurable quiet period, and the next call closes any lesson still open before greeting.
+
+**Upstream dependency.** `NousResearch/hermes-agent#174261` reports that live-call speech the voice model answers itself is never saved. A fix is usable here only if every spoken turn from both sides is saved, the learner's words are stored as transcribed, each turn carries a speaker, a time and a call grouping, and a plugin can read it through a public interface. Related open work: `#171201` (configured instructions on subscription sign-in), `#174332` (conversation-only delegation mode) and `#173536` (assistant name on subscription sign-in). A search on 2026-12-22 found no upstream request for a call-level plugin hook or a live-engine registrar. Recheck all of these before resuming.
+
 ### Rolling progression and teaching initiative
 
 After updating the pedagogical record and before preparing the next class, review the rolling progression. Set a small number of observable goals with baseline evidence, a reason, a way to practice and a success criterion. Balance recurring difficulties with opportunities to advance beyond demonstrated strengths. Group equivalent evidence across topics. Record whether each goal is active, improving, consolidated, deferred or needs renewed attention. Preserve goal identities and evidence across updates rather than resetting the four-week period at every call. At the end of the window, review results and carry forward only relevant goals. A gap without practice is not evidence of improvement or regression.
@@ -221,4 +244,4 @@ For each declared supported Hermes version, run `hermes plugins validate <plugin
 
 ## Further Notes
 
-The baseline review used Hermes 1.0.8, revision `a6a705983d`. The public loopback succeeded and the tracked-file scan reported no secrets. The host validator rejected isolated registration and runtime core overrides; the review also reproduced a truncated transcript marked final. These are historical observations, not results for the proposed release. The scenarios above remain acceptance requirements. No repository glossary or ADR was present at the baseline; D1–D13 and the terms above record the agreed boundaries. Recheck the target Hermes version and catalog rules before implementation.
+The baseline review used Hermes 1.0.8, revision `a6a705983d`. The public loopback succeeded and the tracked-file scan reported no secrets. The host validator rejected isolated registration and runtime core overrides; the review also reproduced a truncated transcript marked final. These are historical observations, not results for the proposed release. The scenarios above remain acceptance requirements. No repository glossary or ADR was present at the baseline; D1–D14 and the terms above record the agreed boundaries. Recheck the target Hermes version and catalog rules before implementation.

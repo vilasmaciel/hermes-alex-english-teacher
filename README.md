@@ -2,6 +2,8 @@
 
 **Status: experimental prototype, not ready for installation or catalog submission.** The current implementation depends on private host interfaces and fixed configuration. It does not yet satisfy the portable product contract.
 
+**Voice integration is on hold.** Hermes does not yet save complete live-call transcripts where a plugin can read them (`NousResearch/hermes-agent#174261`). The product will be rewritten from the specification; the code here is a behavioral reference only. See [voice capture validation](SPEC.md#voice-capture-validation-hermes-108-revision-a6a705983d).
+
 Read the [product specification](SPEC.md) for the functional requirements, architecture decisions, review findings and acceptance gates. This repository is the source of truth for the next implementation. There is one product, not a separate edition per teacher, profile or provider.
 
 ## What is here
