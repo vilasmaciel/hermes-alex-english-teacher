@@ -1,0 +1,4 @@
+name: alex-voice
+version: "2.0.0"
+description: "Profile-scoped English coach with optional WebRTC transcript relay"
+author: Alex Voice contributors

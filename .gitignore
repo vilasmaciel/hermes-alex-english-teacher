@@ -1,0 +1,11 @@
+*
+!/.gitignore
+!/README.md
+!/plugin.yaml
+!/__init__.py
+!/bridge.py
+!/relay.py
+!/requirements.txt
+!/teacher.example.md
+!/tests/
+!/tests/loopback.py
