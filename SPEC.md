@@ -62,7 +62,9 @@ The requirements below define the intended experience, including corrections to 
 
 **F01 · Roles and setup.** Separate the live conversation partner, the teacher who prepares lessons, and the evaluator who reviews them. They are responsibilities, not necessarily separate models or services. Collect only missing preferences. A learner may supply a starting level without an exam. The reference preset targets B2 to C1, prioritizes active vocabulary then grammar, speaks natural American English even after a greeting in another language, and uses the learner's preferred support language only when asked. Return to the target language afterward. Use a warm, curious, expressive voice, a point of view and restrained humor. Avoid canned approval, invented personal experiences and a generic assistant menu. Allow short or long calls with no mandatory duration. Start calls on demand; no unsolicited calls or reminders.
 
-**F02 · Three memories, three authorities.**
+**F02 · Three required memory roles, three authorities, no required provider.**
+
+The teacher must implement all three logical roles. They do not require three services. Use the memory available to the installation through documented, authorized interfaces. Never select a backend by an agent name, hard-coded workspace, credential file or provider brand. Honcho is an optional example, not a dependency, the default, or a required installation step.
 
 | Question | Authority | Allowed behavior |
 | --- | --- | --- |
@@ -71,6 +73,13 @@ The requirements below define the intended experience, including corrections to 
 | What do I need to improve? | Cumulative pedagogical record | Report progress, strengths, recurring errors, reinforcement priorities and the rationale for the prepared lesson. Only validated learning events update mastery. |
 
 Before a call, prefetch limited relevant context outside the live path. During a call, route explicit memory requests to the right source rather than relying solely on model discretion. A combined question may consult multiple sources. Use a bounded, relevant answer and distinguish missing evidence, disabled access and a failed lookup. Never say “you never told me” based on a failed lookup. Ask for clarification instead of guessing. After a call, refresh the permitted lesson index separately from the teacher's personal knowledge. A local fallback must identify itself as such. Avoid repeated queries on every turn. Do not send an entire personal profile or transcript to a secondary memory provider. Keep external indexing optional; approved, bounded lesson summaries are separate from personal memory.
+
+**Memory resolution and lifecycle.**
+
+- **General memory (read only):** inherit the host's configured, authorized memory sources, including built-in memory when available. Resolve capabilities at runtime. If several sources are allowed, honor configured precedence and report conflicts rather than merging uncertain facts. Never silently broaden access, switch identities or write personal facts. If none are available, explain that limitation and continue teaching.
+- **Lesson memory (journal):** the teacher writes and reads a durable, learner-scoped record for each lesson. Require structured retrieval, revision identity and deletion. An optional search index is not the authoritative record.
+- **Pedagogical memory (longitudinal):** the teacher reads and updates a separate, learner-scoped model of evidence, strengths, weaknesses, due reviews, progress and the prepared next class. It must be possible to rebuild it from authorized lesson evidence. A semantic similarity result cannot establish mastery.
+- **Backend choice:** select adapters by supported capabilities and explicit configuration, with host inheritance as the general-memory default. Use private local persistence for the two teacher-owned roles if the available memory cannot guarantee their structured operations. Changing or removing an optional provider must not lose classes, reset progress, duplicate writes or change permissions. Keep stable identifiers, provide export and migration checks, and invalidate stale prefetched data after revocation or provider changes.
 
 **F03 · Start and resume.** Have a complete lesson plan ready before the call. A greeting triggers one short acknowledgement, a specific reminder of the last valid lesson and a choice: continue an open thread, reinforce a relevant difficulty, or switch to a learner-selected subject. Wait for the answer. Do not launch directly into an interview question or exercise. If the learner already chose a subject, skip the menu. A quick reconnect continues the unfinished point without another introduction. After a gap, check what happened rather than presuming an outcome. Vary wording and do not replay raw dialogue. If no valid lesson exists, offer a concrete, low-pressure opener. If preparation is unfinished, use the last valid plan without pretending it includes the new lesson.
 
@@ -136,6 +145,8 @@ Prefer two observable paths. Test outcomes and persisted contracts, not method c
 | --- | --- | --- |
 | F01, F03 | Greeting in the support language after a valid lesson | One target-language opener mentions a real thread, offers the three choices, then waits. A specific learner request skips the menu. |
 | F02 | Ask about a personal fact, a past lesson and a recurring difficulty | Each answer cites the correct evidence internally. Revoked personal access yields no private result. No personal write is attempted. |
+| F02 | Install without Honcho, using only host built-in memory; then switch to an authorized alternate provider and disconnect it | Personal lookup follows the authorized source or reports unavailable. The same journal, mastery evidence and next plan survive the switch. No stale personal result is returned. |
+| F02, F08 | Run two learners on the same backend, then rebuild one learner's pedagogy from the journal | No cross-learner recall or writes; the same evidence produces the same progress and due reviews. |
 | F03, F08 | Request continuation, run a memory diagnostic, restart | The next opening still offers the requested thread. No diagnostic becomes a lesson. |
 | F04, F05 | Decline a hypothetical interview and introduce a personal topic | The teacher follows the new topic without a replacement drill. No hypothetical event enters personal memory. |
 | F04, F07 | Pause for eight seconds, interrupt, then stop | No invented learner speech, unsolicited restart or new question after stop. Verify audio separately from transcript matching. |
