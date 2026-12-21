@@ -58,6 +58,10 @@ Maintain **one product from this repository**. Use deployed behavior as the migr
 38. As a learner, I want to start a prepared lesson without reviewing or approving a plan, so that I can simply call and talk.
 39. As a learner, I want occasional focused conversation proposals based on my progress, so that I can address a weakness without being forced into a drill.
 
+40. As a non-technical user, I want to ask my existing assistant to install the teacher from a repository link, so that a dedicated teacher agent is ready without a terminal, file edits or duplicate sign-in.
+41. As a non-technical user, I want to install the same teacher from the Hermes Marketplace into an agent I created, so that I can choose the catalog route instead.
+42. As a learner, I want every call to my teacher agent to be a lesson with its own voice, language and personality, so that it never mixes with my general assistant.
+
 ## Implementation Decisions
 
 ### Functional contract — behavior to preserve or deliver
@@ -127,6 +131,18 @@ A **call** is a transport session, not necessarily a **lesson**. A **lesson** is
 
 - **D12 — Two planning horizons.** Maintain a rolling four-week progression by default and a ready plan for the next lesson. They live in the pedagogical record, not in the live voice prompt. No learner-facing plan editor, preview or approval step is required. The learner can always redirect the conversation.
 
+- **D13 — One repository, one plugin, a dedicated agent.** The product is a voice-first teacher that runs in its own Hermes agent. Lessons happen in voice calls. Text chat may answer questions about lessons, progress or preferences, but written lessons and slash commands are not part of the product. The repository contains two layers:
+  - **Plugin:** all code, defaults and behavior, located at `plugins/<plugin-name>/`. It is the only implementation.
+  - **Agent distribution:** the repository root contains `distribution.yaml`, a minimal `SOUL.md`, a secret-free `config.yaml` that enables the plugin, and optional paused scheduled jobs. It contains no code and does not copy the plugin.
+
+  **Install paths, both supported:**
+  1. **Agent distribution (primary).** `hermes profile install <repository-url>` creates a new agent that includes the plugin. A user can ask an existing Hermes assistant to run it with approval. The installer must also review plugin capabilities, assign the user's existing model without hard-coding one in the distribution, resume reviewed jobs and make the agent available for calls. Subscription sign-ins remain shared through Hermes, not copied.
+  2. **Marketplace.** The catalog entry pins the same repository and commit with `subdir: plugins/<plugin-name>`. The user creates an agent in Desktop and installs the plugin there.
+
+  **Activation guard.** The plugin teaches only in an agent explicitly configured as a teacher agent. The distribution sets this flag. A Marketplace install starts onboarding only after the learner confirms the agent is dedicated. In any other agent, it stays inert and explains how to use a dedicated agent. It never changes the voice configuration of another agent or the current call at runtime. The plugin must work with its own defaults without the distribution; the distribution only supplies presets. `distribution.yaml` and `plugin.yaml` carry the same version.
+
+  **Verified on Hermes 1.0.8 (revision `a6a705983d`):** a local distribution created an independent agent with the bundled plugin enabled and loaded, and left the default agent unchanged. The new agent had no model selected. Hermes documents that OAuth sign-ins are shared with new agents, that author capability grants are dropped and that shipped jobs are installed paused. A plugin cannot create an agent through the public plugin API, and the Marketplace installs into the selected agent. Neither path has been tested with the real plugin yet.
+
 ### Rolling progression and teaching initiative
 
 After updating the pedagogical record and before preparing the next class, review the rolling progression. Set a small number of observable goals with baseline evidence, a reason, a way to practice and a success criterion. Balance recurring difficulties with opportunities to advance beyond demonstrated strengths. Group equivalent evidence across topics. Record whether each goal is active, improving, consolidated, deferred or needs renewed attention. Preserve goal identities and evidence across updates rather than resetting the four-week period at every call. At the end of the window, review results and carry forward only relevant goals. A gap without practice is not evidence of improvement or regression.
@@ -189,6 +205,9 @@ For each declared supported Hermes version, run `hermes plugins validate <plugin
 | D12 | Advance a controlled clock across four weeks with repeated difficulties, independent successes and a gap in practice | Stable goals retain evidence across sessions, drive next-lesson priorities and are reviewed at the window boundary. Time alone never changes mastery. |
 | D12, F04 | A focused conversation is proposed and declined, then the learner calls again | No preview or approval screen is required. The teacher follows the new topic, records a deferral rather than a failure and does not immediately repeat the proposal. |
 | D12, F08 | The learner accepts focused practice through storytelling | The teacher uses a conversation rather than a lecture, evaluates what actually occurred and updates the goal before preparing the next lesson. |
+| D13 | Install from the repository into a clean Hermes with an existing model and voice sign-in | A new, arbitrarily named teacher agent exists, the plugin loads, validation passes and the first call starts onboarding. The default agent is unchanged, and no secret appears in the repository or the new agent's config. |
+| D13 | Install from the Marketplace entry into a new empty agent, and separately into a general assistant | The dedicated agent works with plugin defaults. The general assistant receives no teacher behavior, voice change or lesson records. |
+| D13 | Compare both install paths for the same release | Both use the same plugin commit and version. Neither contains a second copy of the code. |
 | F08, F09 | Model an expression, repeat with help, then use it independently in three separate lessons | Only the independent uses count toward consolidation. A later error brings the expression back for review. |
 | F09, F10 | Corrupt one input, take memory offline and deliver another valid lesson | The bad item is isolated, the good one completes, the dashboard reflects persisted evidence and the voice remains usable. |
 
@@ -202,4 +221,4 @@ For each declared supported Hermes version, run `hermes plugins validate <plugin
 
 ## Further Notes
 
-The baseline review used Hermes 1.0.8, revision `a6a705983d`. The public loopback succeeded and the tracked-file scan reported no secrets. The host validator rejected isolated registration and runtime core overrides; the review also reproduced a truncated transcript marked final. These are historical observations, not results for the proposed release. The scenarios above remain acceptance requirements. No repository glossary or ADR was present at the baseline; D1–D12 and the terms above record the agreed boundaries. Recheck the target Hermes version and catalog rules before implementation.
+The baseline review used Hermes 1.0.8, revision `a6a705983d`. The public loopback succeeded and the tracked-file scan reported no secrets. The host validator rejected isolated registration and runtime core overrides; the review also reproduced a truncated transcript marked final. These are historical observations, not results for the proposed release. The scenarios above remain acceptance requirements. No repository glossary or ADR was present at the baseline; D1–D13 and the terms above record the agreed boundaries. Recheck the target Hermes version and catalog rules before implementation.
