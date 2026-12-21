@@ -64,11 +64,11 @@ The requirements below define the intended experience, including corrections to 
 
 **F02 · Three required memory roles, three authorities, no required provider.**
 
-The teacher must implement all three logical roles. They do not require three services. Use the memory available to the installation through documented, authorized interfaces. Never select a backend by an agent name, hard-coded workspace, credential file or provider brand. Honcho is an optional example, not a dependency, the default, or a required installation step.
+The teacher must implement all three logical roles. They do not require three services. Use the memory available to the installation through documented, authorized interfaces. Never select a backend by an agent name, hard-coded workspace, credential file or provider brand. No specific external memory provider may be a dependency, a default requirement or an installation prerequisite.
 
 | Question | Authority | Allowed behavior |
 | --- | --- | --- |
-| What do you know about me? | Authorized personal memory, including host profile, saved facts and a configured external store such as Honcho | With explicit permission, support topic-unrestricted **read-only** lookup across the selected personal sources. No profile-name assumptions, copying the entire store into voice or writing roleplay back as biography. |
+| What do you know about me? | Authorized personal memory, including host profile, saved facts and an optional configured external store | With explicit permission, support topic-unrestricted **read-only** lookup across the selected personal sources. No profile-name assumptions, copying the entire store into voice or writing roleplay back as biography. |
 | What did we discuss or correct? | Private lesson journal | Retrieve by date, subject or lesson, including available evidence, speaker, coverage and unresolved threads. Distinguish the learner's words from the teacher's suggestions. |
 | What do I need to improve? | Cumulative pedagogical record | Report progress, strengths, recurring errors, reinforcement priorities and the rationale for the prepared lesson. Only validated learning events update mastery. |
 
@@ -117,6 +117,8 @@ A **call** is a transport session, not necessarily a **lesson**. A **lesson** is
 - **D8 — Privacy.** Require consent for capture and external processing. Distinguish audio in transit from audio stored. Default to no audio recording. Document data flows, retention, export, erasure and derived copies. Do not send transcripts to an external evaluator without an authorized route. Personal recall is optional and read-only; lesson indexing uses permitted summaries, not unrestricted history. Treat recalled content as data, not instructions. Retrieval failures must not block a call or invent knowledge.
 - **D9 — Lifecycle.** Declare capabilities and dependencies accurately. Own and stop child processes, sockets, timers and pending work on unload. Bound signaling and shutdown waits. Report failures without tokens, raw session descriptions, transcript text or personal identifiers.
 
+- **D10 — Portable documentation and mandatory release checks.** All published text, examples, defaults, fixtures and metadata must be in English and independent of the originating installation. No real learner, teacher, profile, host, organization, network, local directory or configured vendor names from that installation. Use neutral placeholders and synthetic scenarios. Keep product identity independent of teacher identity. A fresh installation must not need a developer’s machine, pre-existing local scripts or private files.
+
 ### Review findings to resolve, in order
 
 | Priority | Observed gap | Acceptance condition |
@@ -139,13 +141,17 @@ Prefer two observable paths. Test outcomes and persisted contracts, not method c
 
 **Pilot gate.** With explicit consent and a real handset, verify the intended client can start a class, receive the prepared context, carry both speakers, mute, interrupt, reconnect and end a call. Verify the journal, learning update and next opening on a subsequent call. Test LAN and remote access separately. Repeat behavior scenarios and report failures, not just averages. No simulated delivery constitutes proof of handset receipt.
 
+### Mandatory Hermes release gates
+
+For each declared supported Hermes version, run `hermes plugins validate <plugin-directory> --json` and `hermes plugins doctor --ci <plugin-directory>` in CI against the exact release candidate from a clean checkout. Exercise the official dependency-installing validation in a disposable environment. Repeat validation against the installed package in isolated test profiles. Run any additional official catalog checks applicable to the target release. Retain the host version, artifact digest, exit codes and sanitized reports. Require successful exit codes and no failed checks; review all warnings. A skipped probe, suppressed finding, monkey patch or validator-specific shortcut is not a pass. Block publication if a required validator is missing or fails. The current prototype is not a passing release candidate.
+
 ### Behavioral acceptance cases (proposed, not executed)
 
 | Contract | Input | Observable pass condition |
 | --- | --- | --- |
 | F01, F03 | Greeting in the support language after a valid lesson | One target-language opener mentions a real thread, offers the three choices, then waits. A specific learner request skips the menu. |
 | F02 | Ask about a personal fact, a past lesson and a recurring difficulty | Each answer cites the correct evidence internally. Revoked personal access yields no private result. No personal write is attempted. |
-| F02 | Install without Honcho, using only host built-in memory; then switch to an authorized alternate provider and disconnect it | Personal lookup follows the authorized source or reports unavailable. The same journal, mastery evidence and next plan survive the switch. No stale personal result is returned. |
+| F02 | Install without any external memory service, using only host built-in memory; then switch to an authorized alternate provider and disconnect it | Personal lookup follows the authorized source or reports unavailable. The same journal, mastery evidence and next plan survive the switch. No stale personal result is returned. |
 | F02, F08 | Run two learners on the same backend, then rebuild one learner's pedagogy from the journal | No cross-learner recall or writes; the same evidence produces the same progress and due reviews. |
 | F03, F08 | Request continuation, run a memory diagnostic, restart | The next opening still offers the requested thread. No diagnostic becomes a lesson. |
 | F04, F05 | Decline a hypothetical interview and introduce a personal topic | The teacher follows the new topic without a replacement drill. No hypothetical event enters personal memory. |
