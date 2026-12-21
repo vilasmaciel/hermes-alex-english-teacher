@@ -1,5 +1,7 @@
 # Alex · English conversation teacher for Hermes
 
+**Project direction:** See the [product specification and release gates](SPEC.md). This repository is the source of truth for future changes. The installation instructions below describe the experimental prototype, not the target architecture.
+
 An experimental, profile-scoped GPT-Live voice plugin for a **dedicated** `alex` profile. Uses the existing ChatGPT subscription sign-in and the Hermes voice client. No separate API-key fallback. Tested against Hermes Agent 1.0.8 on Linux with Python 3.14. This is not an official integration. The voice registry and subscription transport are internal interfaces and can change.
 
 ## What it does

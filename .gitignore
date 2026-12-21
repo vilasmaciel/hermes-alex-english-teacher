@@ -1,6 +1,7 @@
 *
 !/.gitignore
 !/README.md
+!/SPEC.md
 !/plugin.yaml
 !/__init__.py
 !/bridge.py
